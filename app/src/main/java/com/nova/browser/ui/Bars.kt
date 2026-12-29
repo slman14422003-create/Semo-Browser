@@ -373,7 +373,8 @@ private fun BarCapsule(
     fun lit(key: String, action: () -> Unit): () -> Unit = { glow.active = key; action() }
     Row(
         modifier.fillMaxWidth().height(UiLayout.BAR_H.dp)
-            .glowHost(glow, ios.blue).padding(horizontal = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp).liquidBar()
+            .glowHost(glow, ios.blue).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         BarButton(
@@ -426,7 +427,7 @@ private fun CompactPill(tab: BrowserTab, modifier: Modifier) {
     val insecure = tab.url.startsWith("http://")
     val secure = tab.url.startsWith("https")
     Row(
-        modifier.height(UiLayout.COMPACT_PILL_DP.dp).widthIn(max = 280.dp).liquidGlass()
+        modifier.height(UiLayout.COMPACT_PILL_DP.dp).widthIn(max = 280.dp).liquidBar()
             .tapClickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { tab.setCollapsed(false) }
             .iosButton(S(R.string.a11y_expand_bar)).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically

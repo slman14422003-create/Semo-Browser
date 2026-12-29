@@ -217,6 +217,7 @@ class GeckoBridge(private val tab: BrowserTab, private val h: Handlers) : Engine
 
 fun geckoContainer(ctx: Context, tb: BrowserTab, h: Handlers, primary: Int): View {
     val view = NovaGeckoView(ctx)
+    if (Prefs.smoothAnim && !Adaptive.weak) view.setViewBackend(org.mozilla.geckoview.GeckoView.BACKEND_TEXTURE_VIEW)
     var fresh = false
     val e = tb.engine ?: run {
         fresh = true
