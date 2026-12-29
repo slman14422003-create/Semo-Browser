@@ -682,7 +682,7 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPipIn: Boolean = false, incom
     }
     Box(Modifier.fillMaxSize()) {
         Surface(Modifier.fillMaxSize().menuScrim(), color = if (inPip) Color.Black else iosC.bg) {
-            val tintTarget = BarTint.resolve(Prefs.statusMode, Prefs.statusCustom, tab.topColor ?: tab.botColor, tab.url.isBlank(), iosC.bg, iosC.groupedBg)
+            val tintTarget = BarTint.resolve(Prefs.statusMode, Prefs.statusCustom, tab.topColor ?: tab.botColor, tab.url.isBlank(), iosC.bg, iosC.groupedBg).let { if (tab.url.isBlank()) WallpaperTop else it }
             LaunchedEffect(tab.id, tab.url, tab.loading) {
                 if (tab.url.isNotBlank() && !tab.loading) {
                     kotlinx.coroutines.delay(UiLayout.SAMPLE_SETTLE_MS)
@@ -720,14 +720,14 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPipIn: Boolean = false, incom
                         val tb = tabs.firstOrNull { it.id == id }
                         if (tb != null) {
                             if (blank) {
-                                Box(Modifier.fillMaxSize().windowInsetsPadding(navInsets).padding(bottom = if (inPip) 0.dp else UiLayout.PILL)) {
+                                Box(Modifier.fillMaxSize().windowInsetsPadding(navInsets.only(WindowInsetsSides.Horizontal))) {
                                     StartPage(
                                         tabsCount = tabs.size,
                                         activeDl = activeDownloads,
                                         onSearchClick = { editing = true }, onAi = { go(tb, AI_MODE_URL) }, onOpen = { go(tb, it) },
                                         onTabs = { openTabs() }, onDownloads = { openPanel(activity, "downloads") },
                                         onSettings = { openPanel(activity, "settings") }, onLibrary = { openPanel(activity, "library") },
-                                        closed = closedTabs
+                                        closed = closedTabs, onClearClosed = { closedTabs.clear() }
                                     )
                                 }
                             } else key(id, tb.epoch) {
@@ -745,7 +745,7 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPipIn: Boolean = false, incom
                         }
                     }
                 }
-                val botTarget = BarTint.resolve(Prefs.botMode, Prefs.botCustom, tab.botColor ?: tab.topColor, tab.url.isBlank(), iosC.bg, iosC.groupedBg)
+                val botTarget = BarTint.resolve(Prefs.botMode, Prefs.botCustom, tab.botColor ?: tab.topColor, tab.url.isBlank(), iosC.bg, iosC.groupedBg).let { if (tab.url.isBlank()) WallpaperBottom else it }
                 val botAnim = animateColorAsState(botTarget, Motion.timed(Motion.MEDIUM), label = "botTint")
                 val barIos = (if (BarTint.darkIcons(botTarget)) IosLight else IosDark).accented()
                 LaunchedEffect(botAnim, iosC.dark) {
@@ -766,7 +766,7 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPipIn: Boolean = false, incom
                     exit = androidx.compose.animation.slideOutVertically(Motion.timed(Motion.SHORT, easing = Motion.emphasizedAccelerate)) { it / 3 } + fadeOut(Motion.timed(Motion.QUICK))
                 ) {
                 CompositionLocalProvider(LocalIos provides barIos, LocalContentColor provides barIos.label, LocalPageBackdrop provides pageBackdrop.takeIf { tab.url.isBlank() }) {
-                if (tab.finding) key(tab.id) { FindBar(tab) } else Box(Modifier.fillMaxWidth().then(if (editing || (tab.url.isNotBlank() && !tab.finding)) Modifier else Modifier.drawBehind { drawRect(botAnim.value) })) { BottomPill(
+                if (tab.finding) key(tab.id) { FindBar(tab) } else Box(Modifier.fillMaxWidth().then(if (editing || !tab.finding) Modifier else Modifier.drawBehind { drawRect(botAnim.value) })) { BottomPill(
                     tab = tab, collapse = barCollapse, tabCount = tabs.size, tabIndex = current.coerceIn(0, tabs.lastIndex), editing = editing, setEditing = { editing = it },
                     onGo = { go(tab, it) }, onTabs = { openTabs() }, onNewTab = { newTab() }, onHome = { home(tab) },
                     onFind = { tab.findInfo = ""; tab.finding = true },

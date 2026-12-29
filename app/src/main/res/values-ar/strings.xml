@@ -114,4 +114,10 @@
     <string name="start_reading">القراءة</string>
     <string name="start_history">السجل</string>
     <string name="start_recently_closed">التبويبات المغلقة مؤخراً</string>
+    <string name="a11y_voice">البحث الصوتي</string>
+    <string name="start_home">الشاشة الرئيسية</string>
+    <string name="start_privacy">تقرير الخصوصية</string>
+    <string name="start_prevented">منع Semo ‏%1$d متتبعاً من تعقّبك.</string>
+    <string name="start_show_all">عرض الكل</string>
+    <string name="start_clear_all">مسح الكل</string>
 </resources>

@@ -114,4 +114,10 @@
     <string name="start_reading">Reading List</string>
     <string name="start_history">History</string>
     <string name="start_recently_closed">Recently Closed Tabs</string>
+    <string name="a11y_voice">Voice search</string>
+    <string name="start_home">Start page</string>
+    <string name="start_privacy">Privacy Report</string>
+    <string name="start_prevented">Semo has prevented %1$d trackers from profiling you.</string>
+    <string name="start_show_all">Show All</string>
+    <string name="start_clear_all">Clear All</string>
 </resources>

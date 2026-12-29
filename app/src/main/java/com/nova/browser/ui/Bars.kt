@@ -222,12 +222,15 @@ private fun resist(distance: Float, limit: Float): Float = limit * (1f - 1f / (1
 @Composable
 private fun RowScope.AddressSlot(
     tab: BrowserTab, hasPage: Boolean, tabIndex: Int, tabCount: Int,
-    onEdit: () -> Unit, onTabs: () -> Unit, onSwitch: (Int) -> Unit, onDownloads: () -> Unit
+    onEdit: () -> Unit, onTabs: () -> Unit, onSwitch: (Int) -> Unit, onDownloads: () -> Unit, onGo: (String) -> Unit
 ) {
     val ios = LocalIos.current
     val haptic = rememberHaptics()
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
+    val voice = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let(onGo)
+    }
     val offset = remember { Animatable(0f) }
     var slotW by remember { mutableIntStateOf(0) }
     var siteInfo by remember { mutableStateOf(false) }
@@ -254,7 +257,7 @@ private fun RowScope.AddressSlot(
     val settle = Motion.soft<Float>()
 
     Box(
-        Modifier.weight(1f).fillMaxHeight().padding(horizontal = 3.dp, vertical = 7.dp).clipToBounds().onSizeChanged { slotW = it.width }
+        Modifier.weight(1f).fillMaxHeight().padding(horizontal = 4.dp, vertical = 6.dp).clipToBounds().onSizeChanged { slotW = it.width }
     ) {
         Row(
             Modifier.fillMaxSize()
@@ -356,21 +359,28 @@ private fun RowScope.AddressSlot(
                     .iosButton(if (tab.loading) S(R.string.a11y_stop) else S(R.string.a11y_reload)),
                 contentAlignment = Alignment.Center
             ) { IosIcon(if (tab.loading) IosGlyph.Close else IosGlyph.Reload, ios.label, 17.dp) }
-            else Spacer(Modifier.width(38.dp))
+            else Box(
+                Modifier.width(40.dp).fillMaxHeight().tapClickable {
+                    runCatching {
+                        voice.launch(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM))
+                    }
+                }.iosButton(S(R.string.a11y_voice)),
+                contentAlignment = Alignment.Center
+            ) { SafariIcon(SafariGlyph.Mic, ios.label, 19.dp) }
         }
     }
 }
 
 @Composable
 private fun Bubble(content: @Composable () -> Unit) {
-    Box(Modifier.padding(horizontal = 3.dp).size(46.dp).liquidBar(), contentAlignment = Alignment.Center) { content() }
+    Box(Modifier.padding(horizontal = 4.dp).size(48.dp).liquidBar(), contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable
 private fun BarCapsule(
     tab: BrowserTab, tabCount: Int, tabIndex: Int, hasPage: Boolean, modifier: Modifier,
     onHome: () -> Unit, onTabs: () -> Unit, onSwitch: (Int) -> Unit, onEdit: () -> Unit,
-    onDownloads: () -> Unit, onMenu: () -> Unit, menuHost: @Composable () -> Unit
+    onDownloads: () -> Unit, onMenu: () -> Unit, onGo: (String) -> Unit, onSettings: () -> Unit, menuHost: @Composable () -> Unit
 ) {
     val ios = LocalIos.current
     val home = hasPage && !tab.canBack
@@ -378,7 +388,7 @@ private fun BarCapsule(
     fun lit(key: String, action: () -> Unit): () -> Unit = { glow.active = key; action() }
     Row(
         modifier.fillMaxWidth().height(UiLayout.BAR_H.dp)
-            .glowHost(glow, ios.blue).padding(horizontal = 8.dp),
+            .glowHost(glow, ios.blue).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Bubble {
@@ -410,25 +420,21 @@ private fun BarCapsule(
             ) { IosIcon(IosGlyph.Forward, ios.label, 22.dp) }
             }
         }
-        AddressSlot(tab, hasPage, tabIndex, tabCount, onEdit, onTabs, onSwitch, onDownloads)
-        Bubble {
-        BarButton(enabled = true, modifier = Modifier.glowAnchor(glow, "menu"), onClick = lit("menu", onMenu), label = S(R.string.a11y_menu)) {
-            IosIcon(IosGlyph.Ellipsis, ios.label, 22.dp)
-            menuHost()
-        }
-        }
-        Bubble {
-        BarButton(enabled = true, modifier = Modifier.glowAnchor(glow, "tabs"), onClick = lit("tabs", onTabs), label = S(R.string.a11y_tabs) + " " + tabCount) {
-            Box(
-                Modifier.size(24.dp).border(1.8.dp, ios.label, RoundedCornerShape(7.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    if (tabCount > 99) "99+" else tabCount.toString(), style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold, color = ios.label, maxLines = 1
-                )
+        AddressSlot(tab, hasPage, tabIndex, tabCount, onEdit, onTabs, onSwitch, onDownloads, onGo)
+        if (hasPage) Bubble {
+            BarButton(enabled = true, modifier = Modifier.glowAnchor(glow, "menu"), onClick = lit("menu", onMenu), label = S(R.string.a11y_menu)) {
+                IosIcon(IosGlyph.Ellipsis, ios.label, 22.dp)
+                menuHost()
             }
         }
+        Bubble {
+            BarButton(
+                enabled = true, modifier = Modifier.glowAnchor(glow, "tabs"), onClick = lit("tabs", onTabs), label = S(R.string.a11y_tabs) + " " + tabCount,
+                menu = { close ->
+                    IosCell(L("التنزيلات"), { close(); onDownloads() })
+                    IosCell(L("الإعدادات"), { close(); onSettings() }, divider = false)
+                }
+            ) { IosIcon(IosGlyph.Tabs, ios.label, 24.dp) }
         }
     }
 }
@@ -572,7 +578,7 @@ fun BottomPill(
                             scaleY = 1f - 0.16f * c
                         },
                         onHome = onHome, onTabs = onTabs, onSwitch = onSwitch, onEdit = { setEditing(true) },
-                        onDownloads = onDownloads, onMenu = { pageMenu = true },
+                        onDownloads = onDownloads, onMenu = { pageMenu = true }, onGo = onGo, onSettings = onSettings,
                         menuHost = {
                             PageMenu(
                                 tab, pageMenu, { pageMenu = false }, onDesktop, onTranslate, onDownloads, onSettings, onSummarize, onAskAi,
