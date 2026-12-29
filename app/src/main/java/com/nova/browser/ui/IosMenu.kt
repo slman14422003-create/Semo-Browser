@@ -68,7 +68,8 @@ fun IosMenu(
     val appIos = LocalAppIos.current
     DropdownMenu(
         expanded = expanded, onDismissRequest = onDismissRequest, modifier = modifier, offset = offset,
-        properties = properties, shape = shape, containerColor = menuSurface(),
+        properties = properties, shape = shape, containerColor = menuSurface().copy(alpha = 0.92f),
+        border = androidx.compose.foundation.BorderStroke(0.75.dp, if (appIos.dark) Color(0x40FFFFFF) else Color(0x26000000)),
         tonalElevation = tonalElevation, shadowElevation = shadowElevation,
         content = {
             androidx.compose.runtime.CompositionLocalProvider(

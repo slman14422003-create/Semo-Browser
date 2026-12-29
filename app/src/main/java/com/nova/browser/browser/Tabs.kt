@@ -250,13 +250,17 @@ fun TabSwitcher(
                 }
             }
         }
+        val glass = Modifier.backdropBlur(backdrop, barShape).background(ios.cell.copy(alpha = if (Adaptive.blurOk) 0.62f else 0.94f))
         Row(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(56.dp)
-                .backdropBlur(backdrop, barShape).background(ios.cell.copy(alpha = if (Adaptive.blurOk) 0.62f else 0.94f))
-                .border(0.5.dp, ios.label.copy(alpha = 0.10f), barShape).padding(horizontal = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(48.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(44.dp).tapClickable { onNew(if (gNow == Groups.ALL) Groups.NONE else gNow) }.iosButton(S(R.string.a11y_new_tab)), contentAlignment = Alignment.Center) { IosIcon(IosGlyph.Plus, ios.label, 26.dp) }
+            Box(Modifier.size(48.dp).then(glass).tapClickable { onNew(if (gNow == Groups.ALL) Groups.NONE else gNow) }.iosButton(S(R.string.a11y_new_tab)), contentAlignment = Alignment.Center) { IosIcon(IosGlyph.Plus, ios.label, 24.dp) }
+            Box(
+                Modifier.height(48.dp).clip(barShape).background(if (gNow == Groups.PRIVATE) ios.fill2 else ios.cell)
+                    .tapClickable { grp = if (gNow == Groups.PRIVATE) Groups.ALL else Groups.PRIVATE }.padding(horizontal = 18.dp),
+                contentAlignment = Alignment.Center
+            ) { Text(L("خاص"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = ios.label, maxLines = 1) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Row(
                     Modifier.height(32.dp).clip(CircleShape).background(ios.fill3).tapClickable { filterMenu = true }.padding(horizontal = 14.dp),
@@ -289,8 +293,9 @@ fun TabSwitcher(
                     }
                 }
             }
-            IosTextButton(L("إغلاق الكل"), onCloseAll, color = ios.red, enabled = tabs.any { !it.pinned })
-            IosTextButton(L("تم"), onBack, bold = true)
+            Box(Modifier.size(48.dp).clip(CircleShape).background(ios.blue).tapClickable(onClick = onBack).iosButton(L("تم")), contentAlignment = Alignment.Center) {
+                IosIcon(IosGlyph.Check, Color.White, 24.dp)
+            }
         }
     }
 }

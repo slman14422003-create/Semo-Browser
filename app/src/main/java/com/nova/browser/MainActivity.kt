@@ -708,7 +708,7 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPipIn: Boolean = false, incom
             Box(
                 Modifier.fillMaxSize().statusBarsPadding().displayCutoutPadding()
             ) {
-                Box(Modifier.fillMaxSize().pageBounds({ imeSettled.value }, pageTyping, inPip, if (tab.url.isBlank() || (Adaptive.blurOk && !tab.finding)) 0 else BarGeometry.maxPx(density, navBottom, tab.finding, barVisible)).backdropSource(pageBackdrop).background(iosC.bg)) {
+                Box(Modifier.fillMaxSize().pageBounds({ imeSettled.value }, pageTyping, inPip, if (tab.url.isBlank() || !tab.finding) 0 else BarGeometry.maxPx(density, navBottom, tab.finding, barVisible)).then(if (tab.url.isBlank()) Modifier.backdropSource(pageBackdrop) else Modifier).background(iosC.bg)) {
                     AnimatedContent(
                         targetState = tab.id to tab.url.isBlank(),
                         transitionSpec = {
@@ -726,7 +726,8 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPipIn: Boolean = false, incom
                                         activeDl = activeDownloads,
                                         onSearchClick = { editing = true }, onAi = { go(tb, AI_MODE_URL) }, onOpen = { go(tb, it) },
                                         onTabs = { openTabs() }, onDownloads = { openPanel(activity, "downloads") },
-                                        onSettings = { openPanel(activity, "settings") }, onLibrary = { openPanel(activity, "library") }
+                                        onSettings = { openPanel(activity, "settings") }, onLibrary = { openPanel(activity, "library") },
+                                        closed = closedTabs
                                     )
                                 }
                             } else key(id, tb.epoch) {
@@ -764,8 +765,8 @@ fun BrowserApp(startUrl: String, dlTrigger: Int, inPipIn: Boolean = false, incom
                     enter = androidx.compose.animation.slideInVertically(Motion.timed(Motion.LONG, easing = Motion.emphasized)) { it / 2 } + fadeIn(Motion.timed(Motion.SHORT)),
                     exit = androidx.compose.animation.slideOutVertically(Motion.timed(Motion.SHORT, easing = Motion.emphasizedAccelerate)) { it / 3 } + fadeOut(Motion.timed(Motion.QUICK))
                 ) {
-                CompositionLocalProvider(LocalIos provides barIos, LocalContentColor provides barIos.label, LocalPageBackdrop provides pageBackdrop) {
-                if (tab.finding) key(tab.id) { FindBar(tab) } else Box(Modifier.fillMaxWidth().then(if (editing || (Adaptive.blurOk && tab.url.isNotBlank() && !tab.finding)) Modifier else Modifier.drawBehind { drawRect(botAnim.value) })) { BottomPill(
+                CompositionLocalProvider(LocalIos provides barIos, LocalContentColor provides barIos.label, LocalPageBackdrop provides pageBackdrop.takeIf { tab.url.isBlank() }) {
+                if (tab.finding) key(tab.id) { FindBar(tab) } else Box(Modifier.fillMaxWidth().then(if (editing || (tab.url.isNotBlank() && !tab.finding)) Modifier else Modifier.drawBehind { drawRect(botAnim.value) })) { BottomPill(
                     tab = tab, collapse = barCollapse, tabCount = tabs.size, tabIndex = current.coerceIn(0, tabs.lastIndex), editing = editing, setEditing = { editing = it },
                     onGo = { go(tab, it) }, onTabs = { openTabs() }, onNewTab = { newTab() }, onHome = { home(tab) },
                     onFind = { tab.findInfo = ""; tab.finding = true },

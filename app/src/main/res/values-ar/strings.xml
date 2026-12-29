@@ -107,4 +107,11 @@
     <string name="dark_site_off">إيقاف</string>
     <string name="dark_site_auto">تلقائي (المواقع التي تدعم الوضع الداكن فقط)</string>
     <string name="dark_site_all">فرض الداكن على كل المواقع</string>
+    <string name="menu_add_favorite">إضافة إلى المفضلة</string>
+    <string name="menu_remove_favorite">إزالة من المفضلة</string>
+    <string name="menu_find">بحث في الصفحة</string>
+    <string name="start_bookmarks">الإشارات</string>
+    <string name="start_reading">القراءة</string>
+    <string name="start_history">السجل</string>
+    <string name="start_recently_closed">التبويبات المغلقة مؤخراً</string>
 </resources>

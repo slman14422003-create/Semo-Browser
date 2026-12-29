@@ -254,12 +254,12 @@ private fun RowScope.AddressSlot(
     val settle = Motion.soft<Float>()
 
     Box(
-        Modifier.weight(1f).fillMaxHeight().padding(vertical = 5.dp).clipToBounds().onSizeChanged { slotW = it.width }
+        Modifier.weight(1f).fillMaxHeight().padding(horizontal = 3.dp, vertical = 7.dp).clipToBounds().onSizeChanged { slotW = it.width }
     ) {
         Row(
             Modifier.fillMaxSize()
                 .graphicsLayer { translationX = offset.value }
-                .clip(IosShape.pill).background(ios.fill3)
+                .liquidBar()
                 .drawBehind {
                     val w = size.width * fill.value
                     if (w > 0f && fade.value > 0f) drawRect(
@@ -362,6 +362,11 @@ private fun RowScope.AddressSlot(
 }
 
 @Composable
+private fun Bubble(content: @Composable () -> Unit) {
+    Box(Modifier.padding(horizontal = 3.dp).size(46.dp).liquidBar(), contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
 private fun BarCapsule(
     tab: BrowserTab, tabCount: Int, tabIndex: Int, hasPage: Boolean, modifier: Modifier,
     onHome: () -> Unit, onTabs: () -> Unit, onSwitch: (Int) -> Unit, onEdit: () -> Unit,
@@ -373,10 +378,10 @@ private fun BarCapsule(
     fun lit(key: String, action: () -> Unit): () -> Unit = { glow.active = key; action() }
     Row(
         modifier.fillMaxWidth().height(UiLayout.BAR_H.dp)
-            .padding(horizontal = 8.dp, vertical = 2.dp).liquidBar()
-            .glowHost(glow, ios.blue).padding(horizontal = 4.dp),
+            .glowHost(glow, ios.blue).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Bubble {
         BarButton(
             enabled = tab.canBack || hasPage, modifier = Modifier.glowAnchor(glow, "back"), onClick = lit("back") { if (tab.canBack) tab.engine?.back() else onHome() },
             label = if (home) S(R.string.a11y_home) else S(R.string.a11y_back),
@@ -389,11 +394,13 @@ private fun BarCapsule(
                 IosIcon(if (h) IosGlyph.Home else IosGlyph.Back, ios.label, 22.dp)
             }
         }
+        }
         AnimatedVisibility(
             visible = tab.canForward,
             enter = expandHorizontally(Motion.timed(Motion.SHORT, easing = Motion.emphasized)) + fadeIn(Motion.timed(Motion.SHORT)),
             exit = shrinkHorizontally(Motion.timed(Motion.SHORT)) + fadeOut(Motion.timed(Motion.QUICK))
         ) {
+            Bubble {
             BarButton(
                 enabled = true, modifier = Modifier.glowAnchor(glow, "forward"), onClick = lit("forward") { tab.engine?.forward() }, label = S(R.string.a11y_forward),
                 menu = { close ->
@@ -401,8 +408,16 @@ private fun BarCapsule(
                     items.forEachIndexed { n, p -> IosCell(p.first, { close(); tab.engine?.goRelative(p.second) }, divider = n < items.lastIndex) }
                 }
             ) { IosIcon(IosGlyph.Forward, ios.label, 22.dp) }
+            }
         }
         AddressSlot(tab, hasPage, tabIndex, tabCount, onEdit, onTabs, onSwitch, onDownloads)
+        Bubble {
+        BarButton(enabled = true, modifier = Modifier.glowAnchor(glow, "menu"), onClick = lit("menu", onMenu), label = S(R.string.a11y_menu)) {
+            IosIcon(IosGlyph.Ellipsis, ios.label, 22.dp)
+            menuHost()
+        }
+        }
+        Bubble {
         BarButton(enabled = true, modifier = Modifier.glowAnchor(glow, "tabs"), onClick = lit("tabs", onTabs), label = S(R.string.a11y_tabs) + " " + tabCount) {
             Box(
                 Modifier.size(24.dp).border(1.8.dp, ios.label, RoundedCornerShape(7.dp)),
@@ -414,9 +429,6 @@ private fun BarCapsule(
                 )
             }
         }
-        BarButton(enabled = true, modifier = Modifier.glowAnchor(glow, "menu"), onClick = lit("menu", onMenu), label = S(R.string.a11y_menu)) {
-            IosIcon(IosGlyph.Ellipsis, ios.label, 22.dp)
-            menuHost()
         }
     }
 }
@@ -564,7 +576,7 @@ fun BottomPill(
                         menuHost = {
                             PageMenu(
                                 tab, pageMenu, { pageMenu = false }, onDesktop, onTranslate, onDownloads, onSettings, onSummarize, onAskAi,
-                                onForward = { tab.engine?.forward() }, onShare = { sheet = true }, onLibrary = onLibrary, onTabs = onTabs, onNewTab = onNewTab
+                                onForward = { tab.engine?.forward() }, onShare = { sheet = true }, onLibrary = onLibrary, onTabs = onTabs, onNewTab = onNewTab, onFind = onFind
                             )
                         }
                     )

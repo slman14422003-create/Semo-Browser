@@ -81,7 +81,7 @@ private fun StartHeader(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun StartPage(
     tabsCount: Int, activeDl: Int, onSearchClick: () -> Unit, onAi: () -> Unit, onOpen: (String) -> Unit,
-    onTabs: () -> Unit, onDownloads: () -> Unit, onSettings: () -> Unit = {}, onLibrary: () -> Unit = {}
+    onTabs: () -> Unit, onDownloads: () -> Unit, onSettings: () -> Unit = {}, onLibrary: () -> Unit = {}, closed: List<Pair<String, String>> = emptyList()
 ) {
     val ios = LocalIos.current
     var shown by remember { mutableStateOf(false) }
@@ -125,7 +125,26 @@ fun StartPage(
         Modifier.fillMaxSize()
             .verticalScroll(scroll).padding(bottom = 24.dp)
     ) {
-        Spacer(Modifier.height(12.dp))
+        Row(Modifier.stagger(0, shown).padding(horizontal = 16.dp).fillMaxWidth().height(48.dp).liquidBar().padding(4.dp)) {
+            listOf(R.string.start_bookmarks to 0, R.string.start_reading to 2, R.string.start_history to 1).forEach { (name, index) ->
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().clip(IosShape.pill).tapClickable { Library.initialTab = index; onLibrary() },
+                    contentAlignment = Alignment.Center
+                ) { Text(S(name), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = ios.label, maxLines = 1) }
+            }
+        }
+        StartHeader(L("تقرير الخصوصية"), Modifier.stagger(3, shown))
+        Row(
+            Modifier.stagger(4, shown).padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(ios.cell).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IosIcon(IosGlyph.ShieldFill, ios.blue, 40.dp, accent = ios.cell)
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text(Shield.total.toString(), style = MaterialTheme.typography.headlineMedium, color = ios.label)
+                Text(L("متتبعات تم منعها من تتبعك"), style = MaterialTheme.typography.bodySmall, color = ios.label2)
+            }
+        }
         StartHeader(L("المفضلة"), Modifier.stagger(1, shown))
         if (!Library.ready) SkeletonTiles() else Column(Modifier.stagger(2, shown).padding(horizontal = 12.dp)) {
             rows.forEach { row ->
@@ -148,16 +167,15 @@ fun StartPage(
                 leading = { IosTile(ios.indigo) { Text("✦", style = MaterialTheme.typography.bodyMedium, color = Color.White) } }
             )
         }
-        StartHeader(L("تقرير الخصوصية"), Modifier.stagger(3, shown))
-        Row(
-            Modifier.stagger(4, shown).padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(ios.cell).padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IosIcon(IosGlyph.ShieldFill, ios.blue, 40.dp, accent = ios.cell)
-            Spacer(Modifier.width(14.dp))
-            Column {
-                Text(Shield.total.toString(), style = MaterialTheme.typography.headlineMedium, color = ios.label)
-                Text(L("متتبعات تم منعها من تتبعك"), style = MaterialTheme.typography.bodySmall, color = ios.label2)
+        if (closed.isNotEmpty()) {
+            StartHeader(S(R.string.start_recently_closed), Modifier.stagger(4, shown))
+            closed.take(3).forEach { (url, title) ->
+                Text(
+                    title.ifBlank { hostOf(url) }, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyLarge, color = ios.label,
+                    modifier = Modifier.stagger(4, shown).padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
+                        .clip(IosShape.pill).background(ios.cell).tapClickable { onOpen(url) }.padding(horizontal = 18.dp, vertical = 12.dp)
+                )
             }
         }
         Spacer(Modifier.height(24.dp))

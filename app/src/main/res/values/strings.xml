@@ -107,4 +107,11 @@
     <string name="dark_site_off">Off</string>
     <string name="dark_site_auto">Auto (only sites that support dark mode)</string>
     <string name="dark_site_all">Force dark on all sites</string>
+    <string name="menu_add_favorite">Add to Favorites</string>
+    <string name="menu_remove_favorite">Remove from Favorites</string>
+    <string name="menu_find">Find on Page</string>
+    <string name="start_bookmarks">Bookmarks</string>
+    <string name="start_reading">Reading List</string>
+    <string name="start_history">History</string>
+    <string name="start_recently_closed">Recently Closed Tabs</string>
 </resources>

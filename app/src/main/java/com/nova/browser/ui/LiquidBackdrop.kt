@@ -5,6 +5,7 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.graphics.Shader
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -56,8 +57,10 @@ half4 main(float2 coord) {
 @Composable
 fun Modifier.liquidBar(): Modifier {
     val backdrop = LocalPageBackdrop.current
-    if (backdrop == null || !Adaptive.blurOk) return liquidGlass()
     val ios = LocalIos.current
+    if (backdrop == null || !Adaptive.blurOk) return clip(IosShape.pill)
+        .background(if (ios.dark) Color(0xD11C1C1E) else Color(0xD1F9F9FB))
+        .border(0.75.dp, if (ios.dark) Color(0x40FFFFFF) else Color(0x26000000), IosShape.pill)
     val layer = rememberGraphicsLayer()
     val lens = remember { RuntimeShader(LENS) }
     var position by remember { mutableStateOf(Offset.Zero) }
